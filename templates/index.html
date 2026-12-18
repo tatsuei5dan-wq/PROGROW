@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PROGROW | Programming Growth</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- サイドバー -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <span class="logo-icon">&lt;/&gt;</span>
+                <span>PROGROW</span>
+            </div>
+
+            <p class="menu-title">MENU</p>
+
+            <nav>
+                <a href="/" class="nav-item active">
+                    <span>⌂</span> Dashboard
+                </a>
+
+                <a href="#" class="nav-item">
+                    <span>◎</span> 今日の1問
+                </a>
+
+                <a href="#" class="nav-item">
+                    <span>⌨</span> 入力練習
+                </a>
+
+                <a href="#" class="nav-item">
+                    <span>▥</span> 実力分析
+                </a>
+
+                <a href="#" class="nav-item">
+                    <span>⚔</span> オンライン対戦
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <p>PROGROW</p>
+                <small>Programming Growth Platform</small>
+            </div>
+
+        </aside>
+
+
+        <!-- メインコンテンツ -->
+        <main class="main">
+
+            <header class="header">
+                <div>
+                    <p class="sub-heading">YOUR PROGRAMMING JOURNEY</p>
+                    <h1>Dashboard</h1>
+                </div>
+
+                <div class="user-icon">U</div>
+            </header>
+
+
+            <section class="welcome">
+                <h2>今日も一歩、成長しよう。</h2>
+                <p>
+                    毎日の積み重ねが、あなたのプログラミングスキルを伸ばす。
+                </p>
+            </section>
+
+
+            <!-- ステータス -->
+            <section class="stats">
+
+                <div class="card stat-card">
+                    <p>今日の挑戦</p>
+                    <h2>1 <small>問</small></h2>
+                    <span>DAILY CHALLENGE</span>
+                </div>
+
+                <div class="card stat-card">
+                    <p>累計解答数</p>
+                    <h2>0 <small>問</small></h2>
+                    <span>TOTAL SOLVED</span>
+                </div>
+
+                <div class="card stat-card">
+                    <p>連続学習日数</p>
+                    <h2>0 <small>日</small></h2>
+                    <span>LEARNING STREAK</span>
+                </div>
+
+            </section>
+
+
+            <!-- 今日の1問 -->
+            <section class="section">
+                <div class="section-heading">
+                    <h2>Today's Challenge</h2>
+                    <span>今日の1問</span>
+                </div>
+
+                <div class="card challenge-card">
+                    <div>
+                        <span class="tag">DAILY PROBLEM</span>
+                        <h3>今日の問題に挑戦しよう。</h3>
+                        <p>
+                            あなたの実力に合った問題を出題します。
+                        </p>
+                    </div>
+
+                    <button class="primary-button">
+                        問題に挑戦する →
+                    </button>
+                </div>
+            </section>
+
+
+            <!-- 機能一覧 -->
+            <section class="section">
+
+                <div class="section-heading">
+                    <h2>Learning Tools</h2>
+                    <span>学習メニュー</span>
+                </div>
+
+                <div class="features">
+
+                    <div class="card feature-card">
+                        <div class="feature-icon cyan">⌨</div>
+                        <h3>入力練習</h3>
+                        <p>
+                            Pythonの標準入力をマスターする。
+                        </p>
+                        <span class="coming">COMING SOON</span>
+                    </div>
+
+                    <div class="card feature-card">
+                        <div class="feature-icon purple">▥</div>
+                        <h3>実力分析</h3>
+                        <p>
+                            学習データから成長を可視化する。
+                        </p>
+                        <span class="coming">COMING SOON</span>
+                    </div>
+
+                    <div class="card feature-card">
+                        <div class="feature-icon orange">⚔</div>
+                        <h3>オンライン対戦</h3>
+                        <p>
+                            他のユーザーと競い合う。
+                        </p>
+                        <span class="coming">COMING SOON</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <footer>
+                PROGROW © 2026
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
