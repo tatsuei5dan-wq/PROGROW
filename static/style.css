@@ -1,0 +1,546 @@
+
+/* 基本設定 */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #090e1b;
+    color: #e8efff;
+    font-family: -apple-system, BlinkMacSystemFont,
+                 "Helvetica Neue", Arial, sans-serif;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+
+/* サイドバー */
+
+.sidebar {
+    width: 245px;
+    background: #0d1526;
+    border-right: 1px solid #1c2940;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    font-weight: bold;
+    color: white;
+    margin-bottom: 55px;
+}
+
+.logo-icon {
+    background: #123b52;
+    color: #46d9ff;
+    padding: 9px;
+    border-radius: 9px;
+}
+
+.menu-title {
+    font-size: 11px;
+    color: #647590;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+}
+
+nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.nav-item {
+    color: #93a5c1;
+    text-decoration: none;
+    padding: 14px;
+    border-radius: 9px;
+    transition: 0.2s;
+}
+
+.nav-item span {
+    margin-right: 12px;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    color: #46d9ff;
+    background: #142b40;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    color: #8192ae;
+    font-size: 12px;
+    line-height: 2;
+}
+
+
+/* メイン画面 */
+
+.main {
+    flex: 1;
+    padding: 40px 5%;
+    max-width: 1500px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.sub-heading {
+    color: #46d9ff;
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.header h1 {
+    font-size: 30px;
+}
+
+.user-icon {
+    width: 42px;
+    height: 42px;
+    background: #173a54;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #46d9ff;
+}
+
+
+/* ウェルカム */
+
+.welcome {
+    margin: 40px 0 30px;
+}
+
+.welcome h2 {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.welcome p,
+.card p {
+    color: #8fa1bc;
+    line-height: 1.7;
+}
+
+
+/* カード */
+
+.card {
+    background: #111c30;
+    border: 1px solid #21304a;
+    border-radius: 14px;
+    padding: 25px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.stat-card h2 {
+    font-size: 34px;
+    margin: 14px 0;
+}
+
+.stat-card h2 small {
+    font-size: 15px;
+}
+
+.stat-card span {
+    color: #46d9ff;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+
+/* セクション */
+
+.section {
+    margin-top: 45px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    font-size: 20px;
+}
+
+.section-heading span {
+    color: #71839f;
+    font-size: 12px;
+}
+
+
+/* 今日の1問 */
+
+.challenge-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 35px;
+    background: linear-gradient(120deg, #122b42, #111c30);
+}
+
+.tag {
+    color: #46d9ff;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.challenge-card h3 {
+    margin: 14px 0;
+    font-size: 21px;
+}
+
+.primary-button {
+    background: #17bce5;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 22px;
+    color: #071321;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.primary-button:hover {
+    background: #70e5ff;
+    transform: translateY(-2px);
+}
+
+
+/* 学習メニュー */
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.feature-card {
+    transition: 0.2s;
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    border-color: #46d9ff;
+}
+
+.feature-icon {
+    font-size: 25px;
+    margin-bottom: 20px;
+}
+
+.cyan {
+    color: #46d9ff;
+}
+
+.purple {
+    color: #b69aff;
+}
+
+.orange {
+    color: #ffb86b;
+}
+
+.feature-card h3 {
+    margin-bottom: 12px;
+}
+
+.feature-card p {
+    font-size: 13px;
+    min-height: 45px;
+}
+
+.coming {
+    display: inline-block;
+    margin-top: 20px;
+    color: #71839f;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+
+/* フッター */
+
+footer {
+    margin-top: 60px;
+    padding: 20px;
+    text-align: center;
+    color: #586983;
+    font-size: 11px;
+}
+
+
+/* スマートフォン対応 */
+
+@media (max-width: 850px) {
+
+    .sidebar {
+        width: 190px;
+    }
+
+    .stats,
+    .features {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .sidebar {
+        display: none;
+    }
+
+    .main {
+        padding: 25px 18px;
+    }
+
+    .stats,
+    .features {
+        grid-template-columns: 1fr;
+    }
+
+    .challenge-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+}
+
+
+/* Today's Challenge */
+
+.challenge-body {
+    background: #090e1b;
+    min-height: 100vh;
+}
+
+.challenge-container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 30px;
+}
+
+.challenge-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+}
+
+.back-link {
+    color: #8fa1bc;
+    text-decoration: none;
+}
+
+.logo-small {
+    color: #46d9ff;
+    font-weight: bold;
+    font-size: 20px;
+}
+
+.problem-section,
+.editor-section,
+.explanation-section {
+    background: #111c30;
+    border: 1px solid #21304a;
+    border-radius: 14px;
+    padding: 30px;
+    margin-bottom: 25px;
+}
+
+.problem-top {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.difficulty {
+    color: #46d9ff;
+    font-size: 12px;
+}
+
+.problem-section h1 {
+    font-size: 32px;
+    margin-bottom: 20px;
+}
+
+.problem-description {
+    line-height: 2;
+    margin-bottom: 25px;
+    color: #c4d1e5;
+}
+
+.problem-section h3 {
+    margin: 20px 0 10px;
+    font-size: 14px;
+}
+
+.problem-section pre,
+.explanation-section pre {
+    background: #080f1d;
+    border: 1px solid #293951;
+    border-radius: 8px;
+    padding: 15px;
+    color: #46d9ff;
+    overflow-x: auto;
+}
+
+.problem-note {
+    color: #8fa1bc;
+    margin: 25px 0;
+    font-size: 13px;
+}
+
+.problem-section a {
+    color: #46d9ff;
+    text-decoration: none;
+}
+
+.editor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.timer {
+    font-size: 26px;
+    color: #46d9ff;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+}
+
+.timer-warning {
+    color: #ff7676;
+}
+
+#code {
+    width: 100%;
+    min-height: 300px;
+    resize: vertical;
+    background: #080f1d;
+    color: #d8eaff;
+    border: 1px solid #293951;
+    border-radius: 10px;
+    padding: 20px;
+    font-family: monospace;
+    font-size: 15px;
+    line-height: 1.7;
+    outline: none;
+    tab-size: 4;
+}
+
+#code:focus {
+    border-color: #46d9ff;
+}
+
+.editor-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.secondary-button {
+    background: #263650;
+    color: #d8eaff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    cursor: pointer;
+}
+
+.primary-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.secondary-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.result-box {
+    white-space: pre-wrap;
+    background: #080f1d;
+    border: 1px solid #293951;
+    border-radius: 8px;
+    padding: 18px;
+    margin-top: 20px;
+    color: #46d9ff;
+    overflow-wrap: anywhere;
+    font-family: monospace;
+    line-height: 1.7;
+}
+
+.explanation-section {
+    line-height: 2;
+}
+
+.explanation-section h2 {
+    margin-bottom: 20px;
+}
+
+.explanation-section h3 {
+    margin-top: 20px;
+}
+
+.explanation-section li {
+    margin-left: 25px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 600px) {
+    .challenge-container {
+        padding: 15px;
+    }
+
+    .problem-section,
+    .editor-section,
+    .explanation-section {
+        padding: 20px;
+    }
+
+    .editor-header {
+        align-items: flex-start;
+    }
+}
+
+.challenge-card .primary-button {
+    display: inline-block;
+    text-decoration: none;
+}

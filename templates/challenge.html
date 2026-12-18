@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Today's Challenge | PROGROW</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="challenge-body">
+
+<main class="challenge-container">
+
+    <header class="challenge-header">
+        <a href="/" class="back-link">← Dashboard</a>
+        <span class="logo-small">PROGROW</span>
+    </header>
+
+    <section class="problem-section">
+
+        <div class="problem-top">
+            <span class="tag">ATCODER ABC086 A</span>
+            <span class="difficulty">DIFFICULTY 100</span>
+        </div>
+
+        <h1>Product</h1>
+
+        <p class="problem-description">
+            整数 A と B が与えられます。<br>
+            A × B が偶数なら Even、奇数なら Odd と出力してください。
+        </p>
+
+        <h3>入力形式</h3>
+        <pre> A B</pre>
+
+        <h3>入力例</h3>
+        <pre>3 4</pre>
+
+        <h3>出力例</h3>
+        <pre>Even</pre>
+
+        <p class="problem-note">
+            制限時間は15分です。時間内に正解を目指しましょう。
+        </p>
+
+        <a href="https://atcoder.jp/contests/abc086/tasks/abc086_a"
+           target="_blank" rel="noopener noreferrer">
+            AtCoderの元問題を見る ↗
+        </a>
+
+    </section>
+
+
+    <section class="editor-section">
+
+        <div class="editor-header">
+            <h2>Python 3</h2>
+            <div class="timer" id="timer">15:00</div>
+        </div>
+
+        
+        <textarea id="code" spellcheck="false"># ここにPythonコードを書いてください</textarea>
+
+
+        <div class="editor-actions">
+            <button id="submit-button" class="primary-button">
+                解答を提出する
+            </button>
+            <button id="reset-button" class="secondary-button">
+                コードを初期化
+            </button>
+        </div>
+
+        <div id="result" class="result-box">
+            ここに実行結果が表示されます。
+        </div>
+
+        <button id="explanation-button"
+                class="secondary-button"
+                hidden>
+            解説を見る
+        </button>
+
+    </section>
+
+
+    <section id="explanation" class="explanation-section" hidden>
+
+        <h2>解説</h2>
+
+        <p>
+            A × B が偶数になる条件は、AまたはBの少なくとも一方が偶数であることです。
+        </p>
+
+        <p>
+            Pythonでは剰余演算子 % を使うことで、
+            2で割った余りを調べられます。
+        </p>
+
+        <pre>if (A * B) % 2 == 0:
+    print("Even")
+else:
+    print("Odd")</pre>
+
+        <h3>重要ポイント</h3>
+        <ul>
+            <li>% は余りを求める演算子。</li>
+            <li>偶数は2で割った余りが0。</li>
+            <li>奇数は2で割った余りが1。</li>
+        </ul>
+
+    </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='challenge.js') }}"></script>
+
+</body>
+</html>

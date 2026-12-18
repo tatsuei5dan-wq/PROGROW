@@ -9,5 +9,10 @@ def index():
     return render_template("index.html")
 
 
+@app.route("/challenge")
+def challenge():
+    return render_template("challenge.html")
+
+
 if __name__ == "__main__":
     app.run(debug=True)
