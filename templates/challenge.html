@@ -22,31 +22,20 @@
     <section class="problem-section">
 
         <div class="problem-top">
-            <span class="tag">ATCODER ABC086 A</span>
-            <span class="difficulty">DIFFICULTY 100</span>
+            <span class="tag">ATCODER {{ p.label }}</span>
+            <span class="difficulty">PROGROW Lv.{{ p.level }}</span>
         </div>
 
-        <h1>Product</h1>
+        <h1>{{ p.title }}</h1>
 
         <p class="problem-description">
-            整数 A と B が与えられます。<br>
-            A × B が偶数なら Even、奇数なら Odd と出力してください。
+            {{ p.description }}
         </p>
-
-        <h3>入力形式</h3>
-        <pre> A B</pre>
-
-        <h3>入力例</h3>
-        <pre>3 4</pre>
-
-        <h3>出力例</h3>
-        <pre>Even</pre>
-
-        <p class="problem-note">
-            制限時間は15分です。時間内に正解を目指しましょう。
-        </p>
-
-        <a href="https://atcoder.jp/contests/abc086/tasks/abc086_a"
+        <h3>入力形式</h3><pre>{{ p.inputs }}</pre>
+        <h3>入力例</h3><pre>{{ p.tests[0].input }}</pre>
+        <h3>出力例</h3><pre>{{ p.tests[0].expected }}</pre>
+        <p class="problem-note">制限時間は15分です。独自の練習用テストで採点します。途中終了と時間切れは不正解として記録します。</p>
+        <a href="https://atcoder.jp/contests/abs/tasks/{{ p.key }}"
            target="_blank" rel="noopener noreferrer">
             AtCoderの元問題を見る ↗
         </a>
@@ -72,50 +61,29 @@
             <button id="reset-button" class="secondary-button">
                 コードを初期化
             </button>
+            <button id="end" class="secondary-button">終了して解説を見る</button>
         </div>
 
         <div id="result" class="result-box">
             ここに実行結果が表示されます。
         </div>
 
-        <button id="explanation-button"
-                class="secondary-button"
-                hidden>
-            解説を見る
-        </button>
-
     </section>
-
-
-    <section id="explanation" class="explanation-section" hidden>
-
-        <h2>解説</h2>
-
-        <p>
-            A × B が偶数になる条件は、AまたはBの少なくとも一方が偶数であることです。
-        </p>
-
-        <p>
-            Pythonでは剰余演算子 % を使うことで、
-            2で割った余りを調べられます。
-        </p>
-
-        <pre>if (A * B) % 2 == 0:
-    print("Even")
-else:
-    print("Odd")</pre>
-
-        <h3>重要ポイント</h3>
-        <ul>
-            <li>% は余りを求める演算子。</li>
-            <li>偶数は2で割った余りが0。</li>
-            <li>奇数は2で割った余りが1。</li>
-        </ul>
-
+    <section id="explanation" class="explanation-section review" hidden>
+        <h2>解説 · {{ p.topic }}</h2>
+        <p>{{ p.hint }}</p>
+        <pre>{{ p.solution }}</pre>
+        <h3>振り返り</h3>
+        <label>使用したアルゴリズム・手法<input id="algorithm" maxlength="300" placeholder="例　全探索"></label>
+        <label>苦手だったポイント<textarea id="weakness" maxlength="300" placeholder="例　ループの終了条件が分からなかった"></textarea></label>
+        <p id="status" role="status"></p>
+        <div class="editor-actions">
+            <button id="save" class="primary-button">振り返りを保存</button>
+            <a href="/" class="secondary-button">分析と次の問題へ →</a>
+        </div>
     </section>
-
 </main>
-
+<script id="config" type="application/json">{{ dict(problem=p.key, tests=p.tests, attempt=attempt, limit=limit)|tojson }}</script>
 <script src="{{ url_for('static', filename='challenge.js') }}"></script>
 
 </body>

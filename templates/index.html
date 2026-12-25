@@ -30,7 +30,7 @@
                     <span>⌂</span> Dashboard
                 </a>
 
-                <a href="#" class="nav-item">
+                <a href="/challenge" class="nav-item">
                     <span>◎</span> 今日の1問
                 </a>
 
@@ -38,7 +38,7 @@
                     <span>⌨</span> 入力練習
                 </a>
 
-                <a href="#" class="nav-item">
+                <a href="#analysis" class="nav-item">
                     <span>▥</span> 実力分析
                 </a>
 
@@ -76,53 +76,56 @@
             </section>
 
 
-            <!-- ステータス -->
             <section class="stats">
-
-                <div class="card stat-card">
-                    <p>今日の挑戦</p>
-                    <h2>1 <small>問</small></h2>
-                    <span>DAILY CHALLENGE</span>
-                </div>
-
-                <div class="card stat-card">
-                    <p>累計解答数</p>
-                    <h2>0 <small>問</small></h2>
-                    <span>TOTAL SOLVED</span>
-                </div>
-
-                <div class="card stat-card">
-                    <p>連続学習日数</p>
-                    <h2>0 <small>日</small></h2>
-                    <span>LEARNING STREAK</span>
-                </div>
-
+                {% for label, value in [('挑戦回数', stats.total), ('正解数', stats.solved), ('正解率', ('%.0f%%'|format(100 * stats.solved / stats.total)) if stats.total else '—')] %}
+                <div class="card stat-card"><p>{{ label }}</p><h2>{{ value }}</h2></div>
+                {% endfor %}
             </section>
 
-
-            <!-- 今日の1問 -->
             <section class="section">
-                <div class="section-heading">
-                    <h2>Today's Challenge</h2>
-                    <span>今日の1問</span>
-                </div>
-
-                <div class="card challenge-card">
+                <form action="/challenge" class="card challenge-card">
                     <div>
-                        <span class="tag">DAILY PROBLEM</span>
-                        <h3>今日の問題に挑戦しよう。</h3>
-                        <p>
-                            あなたの実力に合った問題を出題します。
-                        </p>
+                        <span class="tag">ATCODER · 15 MIN</span>
+                        {% if initial %}
+                        <h3>今の実力に近いものを選んでください</h3>
+                        <select name="level" aria-label="初回レベル">
+                            <option value="1">Lv.1　条件分岐を練習中</option>
+                            <option value="2">Lv.2　ループやリストを使える</option>
+                            <option value="3">Lv.3　探索やソートに挑戦したい</option>
+                        </select>
+                        {% else %}
+                        <h3>次の問題は Lv.{{ level }}</h3>
+                        {% endif %}
+                        <p>独自の3段階評価です。10分以内の正解で1段階上がり、<br>それ以降の正解で維持、不正解で1段階下がります。</p>
                     </div>
-
-                    <a href="/challenge" class="primary-button">
-                        問題に挑戦する →
-                    </a>
-                </div>
+                    <button class="primary-button">問題に挑戦する →</button>
+                </form>
             </section>
 
-
+            <section class="section review" id="analysis">
+                <div class="section-heading"><h2>分野別の実力分析</h2><span>正解率が低い順</span></div>
+                <div class="card">
+                    {% for t in topics %}
+                    <div class="record">
+                        <strong>{{ t.topic }}</strong>　{{ t.solved }}/{{ t.total }} 問正解 · {{ '%.0f'|format(100*t.solved/t.total) }}% · 平均 {{ t.seconds|int }}秒
+                        <progress value="{{ t.solved }}" max="{{ t.total }}"></progress>
+                    </div>
+                    {% else %}<p>挑戦すると、問題の分野ごとに正解率と平均解答時間が表示されます。</p>{% endfor %}
+                </div>
+            </section>
+            <section class="section review">
+                <div class="section-heading"><h2>最近の挑戦</h2><span>最新10件 · 日本時間</span></div>
+                <div class="card">
+                    {% for r in history %}
+                    <article class="record">
+                        <p>{{ r.jst }} · Lv.{{ r.difficulty or '—' }} · {{ r.solve_time // 60 }}分{{ r.solve_time % 60 }}秒</p>
+                        <strong>{{ r.problem_name }}</strong>　{{ '正解' if r.is_correct else '不正解' }}{{ {'timeout':'（時間切れ）','stop':'（途中終了）'}.get(r.outcome, '') }}
+                        {% if r.algorithm %}<p>使用した手法　{{ r.algorithm }}</p>{% endif %}
+                        {% if r.weakness %}<p>苦手だった点　{{ r.weakness }}</p>{% endif %}
+                    </article>
+                    {% else %}<p>まだ挑戦の記録はありません。</p>{% endfor %}
+                </div>
+            </section>
             <!-- 機能一覧 -->
             <section class="section">
 
@@ -146,9 +149,9 @@
                         <div class="feature-icon purple">▥</div>
                         <h3>実力分析</h3>
                         <p>
-                            学習データから成長を可視化する。
+                            分野ごとの正解率を確認する。
                         </p>
-                        <span class="coming">COMING SOON</span>
+                        <a class="coming" href="#analysis">分析を見る</a>
                     </div>
 
                     <div class="card feature-card">

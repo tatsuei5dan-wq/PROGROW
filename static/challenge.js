@@ -1,236 +1,124 @@
-
-const codeArea = document.getElementById("code");
-const timerElement = document.getElementById("timer");
-const resultElement = document.getElementById("result");
-
-const submitButton = document.getElementById("submit-button");
-const resetButton = document.getElementById("reset-button");
-
-const explanationButton =
-    document.getElementById("explanation-button");
-
-const explanation =
-    document.getElementById("explanation");
-
-const initialCode = codeArea.value;
-
-let remaining = 15 * 60;
-let finished = false;
+const byId = id => document.getElementById(id);
+const {problem, tests, attempt, limit} = JSON.parse(byId("config").textContent);
+const code = byId("code");
+const submit = byId("submit-button");
+const result = byId("result");
+const statusLine = byId("status");
+const save = byId("save");
+const deadline = Date.now() + limit * 1000;
+let record = null;
 let worker = null;
-let executionTimeout = null;
-let timerInterval = null;
+let timeout;
 
-
-// タイマー
-function updateTimer() {
-    const minutes = Math.floor(remaining / 60);
-    const seconds = remaining % 60;
-
-    timerElement.textContent =
-        `${String(minutes).padStart(2, "0")}:` +
-        `${String(seconds).padStart(2, "0")}`;
-
-    if (remaining <= 60) {
-        timerElement.classList.add("timer-warning");
-    }
+function remaining() {
+    return Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
 }
 
-timerInterval = setInterval(() => {
-
-    if (finished) return;
-
-    remaining--;
-    updateTimer();
-
-    if (remaining <= 0) {
-        finishChallenge("時間切れです。");
-    }
-
-}, 1000);
-
-
-// 解説表示
-function showExplanation() {
-    explanation.hidden = false;
-    explanation.scrollIntoView({
-        behavior: "smooth"
-    });
+function tick() {
+    const left = remaining();
+    byId("timer").textContent = [Math.floor(left / 60), left % 60]
+        .map(n => String(n).padStart(2, "0")).join(":");
+    byId("timer").classList.toggle("timer-warning", left <= 60);
+    if (!left) finish("timeout");
 }
 
-explanationButton.addEventListener("click", showExplanation);
+const interval = setInterval(tick, 250);
+tick();
 
-
-// 終了処理
-function finishChallenge(message) {
-    if (finished) return;
-
-    finished = true;
-
-    clearInterval(timerInterval);
-    clearTimeout(executionTimeout);
-
-    if (worker) {
-        worker.terminate();
-        worker = null;
-    }
-
-    submitButton.disabled = true;
-    codeArea.disabled = true;
-
-    resultElement.textContent = message;
-
-    explanationButton.hidden = false;
+function stopWorker() {
+    clearTimeout(timeout);
+    worker?.terminate();
+    worker = null;
+    submit.disabled = false;
+    code.disabled = false;
+    byId("reset-button").disabled = false;
 }
 
+function finish(outcome) {
+    if (record) return;
+    const left = remaining();
+    if (!left) outcome = "timeout";
+    record = {problem, attempt, outcome, solve_time: limit - left};
+    clearInterval(interval);
+    stopWorker();
+    for (const element of [submit, code, byId("reset-button"), byId("end")]) {
+        element.disabled = true;
+    }
+    const message = {
+        correct: `正解！ 全${tests.length}ケース通過`,
+        timeout: "時間切れ（不正解）",
+        stop: "途中終了（不正解）"
+    };
+    result.textContent = message[outcome] + " · " + record.solve_time + "秒";
+    byId("explanation").hidden = false;
+    result.scrollIntoView({behavior: "smooth"});
+    saveResult();
+}
 
-// コード提出
-submitButton.addEventListener("click", () => {
+byId("end").onclick = () => finish("stop");
+byId("reset-button").onclick = () => { code.value = code.defaultValue; };
 
-    if (finished || worker) return;
+submit.onclick = () => {
+    if (record || worker) return;
+    if (!remaining()) return finish("timeout");
+    const current = new Worker("/static/pyodide-worker.js");
+    worker = current;
+    submit.disabled = code.disabled = byId("reset-button").disabled = true;
+    result.textContent = "Pythonを準備しています…";
 
-    submitButton.disabled = true;
+    function retry(message) {
+        if (worker !== current) return;
+        stopWorker();
+        result.textContent = message;
+    }
 
-    resultElement.textContent = "Pythonを準備しています...";
-
-    worker = new Worker("/static/pyodide-worker.js");
-
-    const tests = [
-        { input: "3 4", expected: "Even" },
-        { input: "1 3", expected: "Odd" },
-        { input: "2 2", expected: "Even" },
-        { input: "100 101", expected: "Even" },
-        { input: "5 7", expected: "Odd" }
-    ];
-
-    let started = false;
-
-    worker.onmessage = (event) => {
-
-        const data = event.data;
-
+    timeout = setTimeout(() => retry("Pythonの読み込みに失敗しました。"), 60000);
+    current.onerror = () => retry("実行環境を読み込めません。通信を確認してください。");
+    current.onmessage = ({data}) => {
+        if (worker !== current) return;
+        if (!remaining()) return finish("timeout");
+        clearTimeout(timeout);
         if (data.type === "ready") {
-            started = true;
-
-            resultElement.textContent = "採点中...";
-
-            executionTimeout = setTimeout(() => {
-                if (worker) {
-                    worker.terminate();
-                    worker = null;
-                }
-
-                submitButton.disabled = false;
-                resultElement.textContent =
-                    "実行時間を超過しました。コードを確認してください。";
-            }, 8000);
-
-            worker.postMessage({
-                code: codeArea.value,
-                tests: tests
-            });
-
-            return;
+            result.textContent = "採点中…";
+            timeout = setTimeout(() => retry("実行時間を超過しました。"), 8000);
+            current.postMessage({code: code.value, tests});
+        } else if (data.type === "result") {
+            const error = data.results.find(r => !r.success);
+            if (error) return retry("実行エラー\n" + error.error);
+            const count = tests.filter((test, i) =>
+                data.results[i].output.trim() === test.expected).length;
+            if (count === tests.length) finish("correct");
+            else retry(`${count} / ${tests.length} ケース正解。時間内は再提出できます。`);
+        } else {
+            retry("実行エラー " + data.message);
         }
-
-        if (data.type === "result") {
-
-            clearTimeout(executionTimeout);
-
-            const results = data.results;
-
-            let correct = 0;
-            let error = "";
-
-            results.forEach((result, index) => {
-
-                if (!result.success) {
-                    error = result.error;
-                    return;
-                }
-
-                if (
-                    result.output.trim() ===
-                    tests[index].expected
-                ) {
-                    correct++;
-                }
-
-            });
-
-            worker.terminate();
-            worker = null;
-
-            if (error) {
-                resultElement.textContent =
-                    "実行エラー:\n" + error;
-
-                submitButton.disabled = false;
-                return;
-            }
-
-            if (correct === tests.length) {
-                finishChallenge(
-                    `AC! 全${tests.length}ケース正解しました！`
-                );
-            } else {
-                resultElement.textContent =
-                    `${correct} / ${tests.length} ケース正解\n` +
-                    "もう一度コードを確認してみましょう。";
-
-                submitButton.disabled = false;
-            }
-
-        }
-
-        if (data.type === "error") {
-            clearTimeout(executionTimeout);
-
-            worker.terminate();
-            worker = null;
-
-            resultElement.textContent =
-                "実行エラー: " + data.message;
-
-            submitButton.disabled = false;
-        }
-
     };
+};
 
-    worker.onerror = (event) => {
-        clearTimeout(executionTimeout);
+const fields = [byId("algorithm"), byId("weakness")];
+for (const field of fields) {
+    field.oninput = () => { statusLine.textContent = "振り返りは未保存です。"; };
+}
 
-        worker.terminate();
-        worker = null;
-
-        resultElement.textContent =
-            "実行環境でエラーが発生しました。";
-
-        submitButton.disabled = false;
-    };
-
-    // Pyodideの初期化に時間がかかる場合も考慮
-    executionTimeout = setTimeout(() => {
-
-        if (!started && worker) {
-            worker.terminate();
-            worker = null;
-
-            resultElement.textContent =
-                "Pythonの読み込みに失敗しました。通信を確認してください。";
-
-            submitButton.disabled = false;
-        }
-
-    }, 60000);
-
-});
-
-
-// コード初期化
-resetButton.addEventListener("click", () => {
-
-    if (finished || worker) return;
-
-    codeArea.value = initialCode;
-
-});
+async function saveResult() {
+    save.disabled = true;
+    statusLine.textContent = "保存中…";
+    const [algorithm, weakness] = fields.map(field => field.value);
+    try {
+        const response = await fetch("/save_result", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({...record, algorithm, weakness}),
+            keepalive: true
+        });
+        if (!response.ok) throw new Error();
+        statusLine.textContent = fields[0].value !== algorithm || fields[1].value !== weakness
+            ? "結果を保存しました。振り返りに未保存の変更があります。"
+            : "学習記録を保存しました。";
+    } catch {
+        statusLine.textContent = "保存できませんでした。下の保存ボタンで再試行してください。";
+    } finally {
+        save.disabled = false;
+    }
+}
+save.onclick = saveResult;

@@ -544,3 +544,21 @@ footer {
     display: inline-block;
     text-decoration: none;
 }
+
+.review input, .review textarea, .challenge-card select {
+    display: block;
+    width: 100%;
+    margin: 6px 0 16px;
+    background: #080f1d;
+    color: inherit;
+    border: 1px solid #38516c;
+    border-radius: 8px;
+    padding: 12px;
+    font: inherit;
+}
+.review .record { line-height: 1.8; overflow-wrap: anywhere; }
+.record + .record { border-top: 1px solid #293951; margin-top: 16px; padding-top: 16px; }
+.record progress { display: block; width: 100%; accent-color: #46d9ff; height: 10px; }
+#status { color: #46d9ff; }
+.review a { text-decoration: none; }
+.challenge-card { gap: 24px; flex-wrap: wrap; }
