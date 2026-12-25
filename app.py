@@ -1,3 +1,4 @@
+import os
 from contextlib import closing
 from uuid import uuid4
 from problems import PROBLEMS
@@ -6,7 +7,7 @@ from flask import Flask, render_template, request, jsonify
 
 app = Flask(__name__)
 
-DATABASE = "progrow.db"
+DATABASE = os.environ.get("PROGROW_DATABASE", "progrow.db")
 
 
 def get_db():
@@ -50,13 +51,53 @@ def next_level(last):
     return min(3, level + int(last["solve_time"] <= LIMIT * 2 // 3))
 
 
+def recommend(history, level):
+    """直近20件（新しい順）から、同じレベルの候補を比較する。"""
+    pool = [p for p in PROBLEMS.values() if p["level"] == level]
+    recent = [r["problem_name"] for r in history]
+    # 同じ問題は復習を含めて連続2回まで。
+    if len(pool) > 1 and len(recent) >= 2 and recent[0] == recent[1]:
+        pool = [p for p in pool if p["name"] != recent[0]]
+
+    def rank(p):
+        rows = [r for r in history if r["topic"] == p["topic"]]
+        age = recent.index(p["name"]) if p["name"] in recent else len(recent)
+        if not rows:
+            return (0.5, age), "直近20件に記録のない分野に挑戦しましょう。"
+
+        misses = sum(not r["is_correct"] for r in rows)
+        slow = sum(r["is_correct"] and r["solve_time"] > LIMIT * 2 // 3 for r in rows)
+        noted = bool((rows[0]["weakness"] or "").strip())
+        # 少数の記録に偏らないよう、正解・不正解を各1件分加えて平滑化。
+        score = (1 + misses + 0.5 * slow) / (2 + len(rows)) + 0.2 * noted
+        if age == 0 and rows[0]["is_correct"]:
+            score = 0
+        if noted:
+            reason = "前回この分野で記録した苦手ポイントを復習しましょう。"
+        elif misses:
+            reason = f"この分野では{len(rows)}回中{misses}回が不正解でした。もう一度練習しましょう。"
+        elif slow:
+            reason = "この分野で正解までに10分を超えたことがあります。今回は10分以内を目指しましょう。"
+        else:
+            reason = "これまでに正解した分野です。理解が定着したか確認しましょう。"
+        return (score, age), reason
+
+    candidates = [(rank(p), p) for p in pool]
+    (_, reason), problem = max(candidates, key=lambda item: item[0][0])
+    return problem, reason
+
+
+def recent_history(db):
+    return db.execute("""
+        SELECT *, datetime(created_at, '+9 hours') AS jst
+        FROM study_history ORDER BY id DESC LIMIT 20
+    """).fetchall()
+
+
 @app.get("/")
 def index():
     with closing(get_db()) as db:
-        history = db.execute("""
-            SELECT *, datetime(created_at, '+9 hours') AS jst
-            FROM study_history ORDER BY id DESC LIMIT 10
-        """).fetchall()
+        history = recent_history(db)
         stats = db.execute("""
             SELECT count(*) AS total, coalesce(sum(is_correct), 0) AS solved
             FROM study_history
@@ -68,23 +109,26 @@ def index():
             ORDER BY avg(is_correct), seconds DESC
         """).fetchall()
     last = history[0] if history else None
-    return render_template("index.html", history=history, stats=stats, topics=topics,
-                           level=next_level(last), initial=not last or not last["difficulty"])
+    level = next_level(last)
+    problem, reason = recommend(history, level)
+    return render_template("index.html", history=history[:10], stats=stats, topics=topics,
+                           level=level, initial=not last or not last["difficulty"],
+                           problem=problem, reason=reason)
 
 
 @app.get("/challenge")
 def challenge():
     with closing(get_db()) as db:
-        last = db.execute("SELECT * FROM study_history ORDER BY id DESC LIMIT 1").fetchone()
-        seen = dict(db.execute("SELECT problem_name, max(id) FROM study_history GROUP BY problem_name"))
+        history = recent_history(db)
+    last = history[0] if history else None
     level = next_level(last)
     if not last or not last["difficulty"]:
         level = request.args.get("level", 1, type=int)
         if level not in (1, 2, 3):
             level = 1
-    pool = [p for p in PROBLEMS.values() if p["level"] == level]
-    problem = min(pool, key=lambda p: seen.get(p["name"], 0))
-    return render_template("challenge.html", p=problem, attempt=uuid4().hex, limit=LIMIT)
+    problem, reason = recommend(history, level)
+    return render_template("challenge.html", p=problem, reason=reason,
+                           attempt=uuid4().hex, limit=LIMIT)
 
 
 @app.post("/save_result")
@@ -119,4 +163,4 @@ def save_result():
 init_db()
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, port=5001)

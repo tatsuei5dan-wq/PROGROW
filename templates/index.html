@@ -94,7 +94,9 @@
                             <option value="3">Lv.3　探索やソートに挑戦したい</option>
                         </select>
                         {% else %}
-                        <h3>次の問題は Lv.{{ level }}</h3>
+                        <h3>Lv.{{ level }} · {{ problem.name }}</h3>
+                        <p><strong>{{ problem.topic }}</strong> · {{ reason }}</p>
+                        <p>直近20件の正誤・解答時間・苦手メモの有無から選びました。</p>
                         {% endif %}
                         <p>独自の3段階評価です。10分以内の正解で1段階上がり、<br>それ以降の正解で維持、不正解で1段階下がります。</p>
                     </div>
