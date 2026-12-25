@@ -1,0 +1,9 @@
+<div class="soundbar">
+    <button type="button" id="music-toggle" aria-pressed="false" title="Neon Run">
+        <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span id="music-label">BGM OFF</span>
+    </button>
+    <input id="music-volume" type="range" min="0" max="100" value="24" aria-label="BGM音量">
+    <audio id="music" loop preload="none" src="/static/neon-run.mp3"></audio>
+</div>
+<script src="/static/game.js" defer></script>

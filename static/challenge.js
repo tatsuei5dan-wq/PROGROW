@@ -50,8 +50,9 @@ function finish(outcome) {
         stop: "途中終了（不正解）"
     };
     result.textContent = message[outcome] + " · " + record.solve_time + "秒";
+    window.gameEffect?.(outcome, "全" + tests.length + "ケース正解　/　" + record.solve_time + "秒");
     byId("explanation").hidden = false;
-    result.scrollIntoView({behavior: "smooth"});
+    result.scrollIntoView({behavior: outcome === "correct" || matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
     saveResult();
 }
 
@@ -63,12 +64,14 @@ submit.onclick = () => {
     if (!remaining()) return finish("timeout");
     const current = new Worker("/static/pyodide-worker.js");
     worker = current;
+    window.gameEffect?.("checking");
     submit.disabled = code.disabled = byId("reset-button").disabled = true;
     result.textContent = "Pythonを準備しています…";
 
     function retry(message) {
         if (worker !== current) return;
         stopWorker();
+        window.gameEffect?.("retry");
         result.textContent = message;
     }
 

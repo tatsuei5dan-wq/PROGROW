@@ -5,6 +5,7 @@ let index = 0, solved = 0, started, record;
 let worker, ready = false, busy = false, timer;
 
 function renderCard() {
+    window.gameEffect?.("idle");
     const card = deck[index];
     el("progress").value = index;
     el("count").textContent = Math.min(index + 1, deck.length) + " / " + deck.length;
@@ -40,6 +41,7 @@ function release(message, reset = false) {
         ready = false;
     }
     busy = false;
+    window.gameEffect?.("retry");
     el("run").disabled = el("show").disabled = editor.disabled = false;
     el("feedback").textContent = message;
 }
@@ -85,6 +87,7 @@ function check() {
     if (busy || record || !deck[index]) return;
     if (!editor.value.trim()) return release("コードを書いてからチェックしてください。");
     busy = true;
+    window.gameEffect?.("checking");
     el("run").disabled = el("show").disabled = editor.disabled = true;
     if (!worker) prepare();
     if (ready) execute();
@@ -96,6 +99,7 @@ function check() {
 
 function finish(correct) {
     if (busy || record) return;
+    window.gameEffect?.(correct ? "correct" : "idle", (index + 1) + " / " + deck.length);
     if (correct) solved++;
     else {
         el("solution").textContent = deck[index].solution;

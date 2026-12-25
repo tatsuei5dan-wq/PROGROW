@@ -50,6 +50,7 @@
                     <h1>Dashboard</h1>
                 </div>
 
+                {% include "game.html" %}
                 <form method="post" action="/logout" class="identity">
                     <input type="hidden" name="csrf" value="{{ session.csrf }}">
                     <a class="accent" href="#account">{{ g.user.name }}</a>
