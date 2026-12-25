@@ -160,3 +160,24 @@ class LearningTest(unittest.TestCase):
         home = self.client.get("/").text
         self.assertIn("通信エラー", home)
         self.assertIn("Rating 810", home)
+
+    def test_public_signup_does_not_claim_old_history(self):
+        with patch.object(app, "DATABASE", app.DATABASE + ".public"), patch.object(app, "PUBLIC", True):
+            app.init_db()
+            with closing(app.get_db()) as db, db:
+                db.execute("INSERT INTO study_history(problem_name,is_correct,solve_time) VALUES ('private',1,5)")
+            client = self.register("public")
+            self.assertNotIn("private", client.get("/").text)
+            self.assertTrue(app.allowed("test", "user", 1, 60))
+            self.assertFalse(app.allowed("test", "user", 1, 60))
+
+    def test_delete_only_my_account(self):
+        other = self.register("other")
+        self.save("abc086_a", "correct", 30)
+        self.post("/delete-account", data=dict(password="wrong", confirm="yes"))
+        self.assertIn("Dashboard", self.client.get("/").text)
+        self.post("/delete-account", data=dict(password="test-only-1234", confirm="yes"))
+        self.assertEqual(self.client.get("/").location, "/auth")
+        self.assertIn("Dashboard", other.get("/").text)
+        with closing(app.get_db()) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM study_history").fetchone()[0], 0)

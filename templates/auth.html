@@ -10,8 +10,17 @@
 <main class="auth review">
     <div class="logo"><span class="logo-icon">&lt;/&gt;</span> PROGROW</div>
     <section class="card">
-        <h1>学習を始めよう</h1>
-        <p>この端末のPROGROW専用アカウント</p>
+        <h1>Pythonで競プロを練習しよう</h1>
+        <p>入力カードでウォームアップ。15分の過去問に挑戦して、解説と復習で苦手を減らそう。</p>
+        <p>AtCoder非公式の練習アプリです。独自テストで採点し、公式への提出は行いません。</p>
+        <details class="review">
+            <summary>登録前に確認すること</summary>
+            <p>PROGROW専用のニックネームとパスワードを使ってください。パスワードの再発行機能はありません。</p>
+            <p>認証と学習分析のため、ユーザー名、パスワードのハッシュ、解答結果・時間・メモ、任意のAtCoder IDと公開成績を保存します。メモに個人情報を書かないでください。</p>
+            <p>入力コードはブラウザで実行します。PROGROWの採点用サーバーには送信しません。信頼できないコードは実行しないでください。</p>
+            <p>エディタとPython環境をjsDelivrから読み込みます。連携時は指定IDでAtCoderの公開成績を照会します。不正利用防止のためアクセス回数を記録し、ホスト側にアクセスログが残る場合があります。</p>
+            <p>設定からアカウントと履歴を削除できます。</p>
+        </details>
         {% if pending %}<p class="notice">最初に登録するアカウントに、これまでの学習履歴 {{ pending }} 件を引き継ぎます。</p>{% endif %}
         {% for message in get_flashed_messages() %}<p class="notice" role="alert">{{ message }}</p>{% endfor %}
         <form method="post">

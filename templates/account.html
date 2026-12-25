@@ -17,3 +17,14 @@
         </form>
     </div>
 </section>
+
+<details class="card review">
+    <summary>アカウントの削除</summary>
+    <form method="post" action="/delete-account">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <p>削除するとこのアカウントと学習履歴は復元できません。</p>
+        <label>現在のパスワード<input name="password" type="password" autocomplete="current-password" required></label>
+        <label><input type="checkbox" name="confirm" value="yes" required style="display:inline;width:auto"> 履歴も削除することを確認しました</label>
+        <button class="secondary-button">アカウントと履歴を削除する</button>
+    </form>
+</details>

@@ -1,4 +1,7 @@
 import os
+import hashlib
+import time
+from pathlib import Path
 import re
 import secrets
 import sqlite3
@@ -16,7 +19,14 @@ app = Flask(__name__)
 app.config.update(SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_NAME="progrow_session",
                   MAX_CONTENT_LENGTH=32768)
 
+PUBLIC = os.environ.get("PROGROW_PUBLIC") == "1"
 DATABASE = os.environ.get("PROGROW_DATABASE", "progrow.db")
+if PUBLIC:
+    if not Path(DATABASE).is_absolute() or Path(DATABASE).name != "public.sqlite3":
+        raise RuntimeError("公開用の独立したDBを指定してください")
+    app.config.update(SESSION_COOKIE_SECURE=True, SESSION_COOKIE_NAME="__Host-progrow",
+                      SESSION_COOKIE_PATH="/", SESSION_COOKIE_HTTPONLY=True)
+app.config["PUBLIC"] = PUBLIC
 
 
 def get_db():
@@ -57,6 +67,8 @@ def init_db():
             conn.execute(f"ALTER TABLE study_history ADD COLUMN {name} {kind}")
     conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS attempt_id ON study_history(attempt)")
     conn.execute("CREATE INDEX IF NOT EXISTS owner_history ON study_history(owner, id)")
+    conn.execute("""CREATE TABLE IF NOT EXISTS request_counts (
+        bucket TEXT PRIMARY KEY, hits INTEGER NOT NULL, expires INTEGER NOT NULL)""")
     conn.commit()
     conn.close()
 
@@ -123,6 +135,18 @@ def recent_history(db, owner):
     """, (owner,)).fetchall()
 
 
+def allowed(bucket, identity, maximum, period):
+    """短時間の連続送信を制限。識別子そのものは保存しない。"""
+    now = int(time.time())
+    key = hashlib.blake2b(f"{bucket}:{identity}".encode(),
+                          key=app.secret_key.encode(), digest_size=20).hexdigest()
+    with closing(get_db()) as db, db:
+        db.execute("DELETE FROM request_counts WHERE expires <= ?", (now,))
+        db.execute("""INSERT INTO request_counts VALUES (?,1,?)
+                      ON CONFLICT(bucket) DO UPDATE SET hits=hits+1""", (key, now + period))
+        return db.execute("SELECT hits FROM request_counts WHERE bucket=?", (key,)).fetchone()[0] <= maximum
+
+
 @app.before_request
 def identify():
     if request.endpoint == "static":
@@ -133,6 +157,15 @@ def identify():
         token = request.headers.get("X-CSRF-Token") or request.form.get("csrf", "")
         if not secrets.compare_digest(token.encode(), session["csrf"].encode()):
             abort(403)
+        if PUBLIC:
+            if request.endpoint == "auth":
+                name = request.form.get("name", "").strip().lower()
+                if not allowed("auth", name, 10, 300) or not allowed("traffic", request.remote_addr, 60, 60):
+                    abort(429)
+            elif request.endpoint in ("rating", "delete_account", "save_result"):
+                limit = 90 if request.endpoint == "save_result" else 6
+                if not allowed(request.endpoint, session.get("uid"), limit, 60):
+                    abort(429)
     with closing(get_db()) as db:
         g.user = db.execute("SELECT id,name,handle,rating,synced_at FROM users WHERE id=?",
                             (session.get("uid"),)).fetchone()
@@ -146,7 +179,18 @@ def identify():
 def no_cache(response):
     if request.endpoint != "static":
         response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Content-Security-Policy"] = "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    if PUBLIC:
+        response.headers["Strict-Transport-Security"] = "max-age=86400"
     return response
+
+
+@app.errorhandler(429)
+def too_many_requests(error):
+    return "送信回数が多いため、5分ほど待ってから再度お試しください。", 429
 
 
 @app.route("/auth", methods=["GET", "POST"])
@@ -154,7 +198,7 @@ def auth():
     if g.user:
         return redirect("/")
     with closing(get_db()) as db, db:
-        pending = db.execute("SELECT count(*) FROM study_history WHERE owner IS NULL").fetchone()[0]
+        pending = 0 if PUBLIC else db.execute("SELECT count(*) FROM study_history WHERE owner IS NULL").fetchone()[0]
         if request.method == "GET":
             return render_template("auth.html", pending=pending)
         name = request.form.get("name", "").strip()
@@ -170,7 +214,7 @@ def auth():
                 flash("このユーザー名は使用されています。")
                 return redirect("/auth")
             # 初回登録と履歴移行を同じトランザクションで実行する。
-            if uid == 1:
+            if not PUBLIC and uid == 1:
                 db.execute("UPDATE study_history SET owner=? WHERE owner IS NULL", (uid,))
         else:
             user = db.execute("SELECT * FROM users WHERE name=?", (name,)).fetchone()
@@ -189,6 +233,22 @@ def auth():
 @app.post("/logout")
 def logout():
     session.clear()
+    return redirect("/auth")
+
+
+@app.post("/delete-account")
+def delete_account():
+    uid = g.user["id"]
+    with closing(get_db()) as db, db:
+        row = db.execute("SELECT password_hash FROM users WHERE id=?", (uid,)).fetchone()
+        if (not row or request.form.get("confirm") != "yes" or
+                not check_password_hash(row[0], request.form.get("password", ""))):
+            flash("確認欄とパスワードをご確認ください。")
+            return redirect("/#account")
+        db.execute("DELETE FROM study_history WHERE owner=?", (uid,))
+        db.execute("DELETE FROM users WHERE id=?", (uid,))
+    session.clear()
+    flash("アカウントと学習履歴を削除しました。")
     return redirect("/auth")
 
 

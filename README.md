@@ -33,3 +33,26 @@ Monaco Editor と Pyodide は jsDelivr から読み込みます。採点には�
 ```
 
 テスト用に一時DBを作り、履歴移行、ユーザー分離、採点例、復習、入力練習、レーティング連携を検証します。
+
+## PythonAnywhere 公開用
+
+1. ローカルで `.venv/bin/python build_release.py` を実行します。配布対象は `instance/progrow-public.zip` のみです。
+2. PythonAnywhere のホームにZIPをアップロードし、Bashコンソールで次のコマンドを実行します。
+
+```sh
+unzip progrow-public.zip -d ~/progrow
+python3.11 -m venv ~/.virtualenvs/progrow
+~/.virtualenvs/progrow/bin/python -m pip install -r ~/progrow/requirements.txt
+```
+
+3. WebでManual configurationを選び、同じPython版と仮想環境を指定します。WSGI設定ファイルの内容を次に置き換えます。
+
+```python
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path.home() / "progrow"))
+from wsgi import application
+```
+
+4. HTTPSを強制し、WebアプリをReloadします。公開DBはホームの `.progrow/public.sqlite3` に作成されます。ホームやプロジェクト全体を静的配信の対象にしないでください。
+5. HTTPSで登録、通常問題、入力練習、復習、ログアウトと再ログイン、退会を確認します。公開環境の外部通信制限によりAtCoderの成績取得が失敗しても練習は可能です。
