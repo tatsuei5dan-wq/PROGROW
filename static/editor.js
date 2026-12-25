@@ -56,6 +56,7 @@ function createPythonEditor(input, container) {
 
     return {
         defaultValue: input.defaultValue,
+        focus() { (editor || input).focus(); },
         get value() { return editor ? editor.getValue() : input.value; },
         set value(text) {
             if (editor) editor.setValue(text);

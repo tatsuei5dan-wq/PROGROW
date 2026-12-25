@@ -180,6 +180,9 @@ def auth():
             uid = user["id"]
     session.clear()
     session["uid"] = uid
+    handle = request.form.get("handle", "").strip()
+    if handle:
+        sync_rating(uid, handle, "login")
     return redirect("/")
 
 
@@ -189,23 +192,27 @@ def logout():
     return redirect("/auth")
 
 
+def sync_rating(owner, handle, category="message"):
+    try:
+        value = fetch_rating(handle)
+    except ValueError as error:
+        flash(f"AtCoder連携を更新できませんでした。{error}", category)
+        return
+    with closing(get_db()) as db, db:
+        db.execute("""UPDATE users SET handle=?, rating=?,
+                   synced_at=datetime('now','+9 hours') WHERE id=?""", (handle, value, owner))
+    flash(f"AtCoder · {handle} のレーティングを取得しました（{value}）。", category)
+
+
 @app.post("/rating")
 def rating():
     owner = g.user["id"]
-    with closing(get_db()) as db, db:
-        if request.form.get("action") == "unlink":
+    if request.form.get("action") == "unlink":
+        with closing(get_db()) as db, db:
             db.execute("UPDATE users SET handle=NULL,rating=NULL,synced_at=NULL WHERE id=?", (owner,))
-            flash("連携を解除しました。")
-        else:
-            handle = request.form.get("handle", "").strip()
-            try:
-                value = fetch_rating(handle)
-            except ValueError as error:
-                flash(str(error))
-            else:
-                db.execute("""UPDATE users SET handle=?, rating=?,
-                           synced_at=datetime('now','+9 hours') WHERE id=?""", (handle, value, owner))
-                flash("公開レーティングを更新しました。")
+        flash("連携を解除しました。")
+    else:
+        sync_rating(owner, request.form.get("handle", "").strip())
     return redirect("/#account")
 
 
@@ -234,18 +241,14 @@ def index():
             SELECT *, datetime(created_at,'+9 hours') AS jst FROM study_history
             WHERE owner=? AND mode!='input' ORDER BY id DESC LIMIT 10
         """, (owner,)).fetchall()
-        cleared = {r[0] for r in db.execute(
-            "SELECT DISTINCT problem_name FROM study_history WHERE owner=? AND is_correct=1",
-            (owner,))}
         stats = db.execute("""
             SELECT count(*) AS total, coalesce(sum(is_correct), 0) AS solved
             FROM study_history WHERE owner=? AND mode!='input'
         """, (owner,)).fetchone()
         topics = db.execute("""
-            SELECT topic, count(*) AS total, sum(is_correct) AS solved,
-                   round(avg(solve_time)) AS seconds
+            SELECT topic, count(*) AS total, sum(is_correct) AS solved
             FROM study_history WHERE owner=? AND mode!='input' AND topic IS NOT NULL
-            GROUP BY topic ORDER BY avg(is_correct), seconds DESC
+            GROUP BY topic
         """, (owner,)).fetchall()
         practice_history = db.execute("""
             SELECT *, datetime(created_at,'+9 hours') AS jst FROM study_history
@@ -255,14 +258,10 @@ def index():
         queue = review_queue(db, owner)
     level = current_level(history)
     problem, reason = recommend(history, level)
-    progress = {}
-    for number in LEVELS:
-        names = {p["name"] for p in PROBLEMS.values() if p["level"] == number}
-        progress[number] = (len(names & cleared), len(names))
-    return render_template("index.html", levels=LEVELS, progress=progress, history=recent,
-                           stats=stats, topics=topics, days=days, peak=peak, axes=axes,
+    return render_template("index.html", levels=LEVELS, history=recent,
+                           stats=stats, days=days, peak=peak, axes=axes,
                            level=level, initial=not history or not history[0]["difficulty"],
-                           queue=queue, practice_history=practice_history, drills=DRILLS.values(), cleared=cleared,
+                           queue=queue, practice_history=practice_history, card_count=len(DRILLS),
                            rating_level=suggested_level(g.user["rating"] or 0),
                            problem=problem, reason=reason)
 
@@ -273,9 +272,10 @@ def challenge():
     mode = request.args.get("mode", "challenge")
     key = request.args.get("key")
     with closing(get_db()) as db:
-        if mode == "input" and key in DRILLS:
-            problem = DRILLS[key]
-            reason = "標準入力の練習です。通常の出題レベルには影響しません。"
+        if mode == "input":
+            cards = list(DRILLS.values())
+            start = list(DRILLS).index(key) if key in DRILLS else 0
+            return render_template("cards.html", cards=cards[start:] + cards[:start])
         elif mode == "review":
             options = {p["key"]: p for p, _ in review_queue(db, owner)}
             if key not in options:
@@ -309,7 +309,7 @@ def save_result():
     outcome = data.get("outcome")
     attempt = data.get("attempt")
     notes = [data.get(k, "") for k in ("algorithm", "weakness")]
-    if (not p or type(seconds) is not int or not 0 <= seconds <= LIMIT
+    if (not p or type(seconds) is not int or not 0 <= seconds <= (2147483647 if mode == "input" else LIMIT)
             or outcome not in ("correct", "timeout", "stop")
             or not isinstance(attempt, str) or len(attempt) != 32
             or any(not isinstance(s, str) or len(s) > 300 for s in notes)):

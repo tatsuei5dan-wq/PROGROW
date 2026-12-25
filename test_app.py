@@ -23,13 +23,13 @@ class LearningTest(unittest.TestCase):
         app.init_db()
         self.client = self.register("first")
 
-    def register(self, name):
+    def register(self, name, handle=""):
         client = app.app.test_client()
         client.get("/auth")
         with client.session_transaction() as session:
             token = session["csrf"]
         response = client.post("/auth", data=dict(name=name, password="test-only-1234",
-                               action="register", csrf=token), follow_redirects=True)
+                               action="register", handle=handle, csrf=token), follow_redirects=True)
         self.assertIn("Dashboard", response.text)
         return client
 
@@ -78,10 +78,14 @@ class LearningTest(unittest.TestCase):
             self.assertIn(f"PROGROW Lv.{level}", html)
             self.assertIn(candidates[0]["url"], html)
 
-    def test_progress_and_ceiling(self):
+    def test_charts_and_ceiling(self):
         for _ in range(2):
             self.save("abc086_c", "correct", 300)
-        self.assertIn("1/3 問クリア", self.client.get("/").text)
+        home = self.client.get("/").text
+        self.assertNotIn("レベル別の進捗", home)
+        self.assertNotIn("分野別の実力分析", home)
+        self.assertIn("直近7日間の挑戦", home)
+        self.assertIn("<polygon", home)
         self.assertIn("PROGROW Lv.5", self.client.get("/challenge").text)
         self.save("abc086_c", "timeout", 900)
         self.assertIn("PROGROW Lv.4", self.client.get("/challenge").text)
@@ -119,7 +123,7 @@ class LearningTest(unittest.TestCase):
         self.save("abc085_b", "correct", 10, mode="review")
         self.assertEqual(self.client.get(path).location, "/#review")
         self.save("input_1", "correct", 30, mode="input")
-        self.assertIn("クリア済み", self.client.get("/").text)
+        self.assertIn("カード 1 · 整数を1つ読む", self.client.get("/").text)
         self.assertIn("PROGROW Lv.1", self.client.get("/challenge").text)
         with closing(app.get_db()) as db:
             days, peak, _ = app.charts(db, 1, [])
@@ -135,3 +139,24 @@ class LearningTest(unittest.TestCase):
         self.assertIn("PROGROW Lv.2", self.client.get("/challenge").text)
         self.post("/rating", data={"action": "unlink"})
         self.assertNotIn("Rating 900", self.client.get("/").text)
+
+    def test_cards(self):
+        page = self.client.get("/challenge?mode=input").text
+        self.assertIn("cards.js", page)
+        self.assertNotIn('id="timer"', page)
+        for card in app.DRILLS.values():
+            for case in card["tests"]:
+                self.assertEqual(case["expected"], case["input"])
+        self.save("input_3", "correct", 901, mode="input")
+
+    def test_optional_rating(self):
+        with patch("app.fetch_rating", return_value=810):
+            self.client = self.register("linked", "example")
+        self.assertIn("Rating 810", self.client.get("/").text)
+        self.post("/logout")
+        self.client.get("/auth")
+        with patch("app.fetch_rating", side_effect=ValueError("通信エラー")):
+            self.post("/auth", data=dict(name="linked", password="test-only-1234", handle="other"))
+        home = self.client.get("/").text
+        self.assertIn("通信エラー", home)
+        self.assertIn("Rating 810", home)

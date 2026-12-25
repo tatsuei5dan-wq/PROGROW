@@ -1,7 +1,7 @@
 <section class="section review" id="account">
     <div class="section-heading"><h2>AtCoder連携</h2><span>Algorithm</span></div>
     <div class="card">
-        {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+        {% for message in get_flashed_messages(category_filter=["message"]) %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
         {% if g.user.handle %}
         <h3><a class="accent" href="https://atcoder.jp/users/{{ g.user.handle }}" target="_blank" rel="noopener noreferrer">{{ g.user.handle }} ↗</a>　Rating {{ g.user.rating }} · 目安 Lv.{{ rating_level }}</h3>
         <p>最終取得　{{ g.user.synced_at }}（日本時間）</p>

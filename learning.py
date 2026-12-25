@@ -2,38 +2,32 @@
 from datetime import datetime, timedelta, timezone
 from math import cos, sin, tau
 
-from problems import PROBLEMS, problem
+from problems import PROBLEMS
 
 
-def drill(number, title, description, inputs, hint, solution, cases):
+def drill(number, title, description, solution, examples):
     key = f"input_{number}"
-    item = problem(key, title, number, "標準入力", description, inputs, hint, solution, cases)
-    item.update(label=f"INPUT {number:02}", name=f"入力 {number} · {title}", url=None)
-    return item
+    return dict(key=key, name=f"カード {number} · {title}", title=title,
+                description=description, solution=solution, level=number, topic="標準入力",
+                tests=[dict(input=value, expected=value) for value in examples])
 
 
 DRILLS = {p["key"]: p for p in [
-    drill(1, "整数を読む", "整数 N を読み、1 を加えた値を出力してください。", "N",
-          "input() の戻り値は文字列です。int で整数に変換して計算します。",
-          "n = int(input())\nprint(n + 1)", [("5", 6), ("0", 1), ("-9", -8)]),
-    drill(2, "空白区切りの2整数", "同じ行の整数 A と B を読み、A から B を引いた値を出力してください。",
-          "A B", "split() で空白ごとに分け、map で両方を整数に変換します。",
-          "a, b = map(int, input().split())\nprint(a - b)", [("8 3", 5), ("1 9", -8), ("-3 -3", 0)]),
-    drill(3, "文字列を保つ", "1行目の文字列 S を2行目の整数 N 回、区切りなしで繰り返してください。",
-          "S\nN", "数字だけの文字列でも、先頭のゼロを残すには文字列のまま使います。",
-          "s = input()\nn = int(input())\nprint(s * n)", [("Hi\n3", "HiHiHi"), ("02\n2", "0202"), ("a b\n1", "a b")]),
-    drill(4, "数列を読む", "2行目の N 個の整数の最大値と最小値の差を求めてください。N は1以上です。",
-          "N\nA₁ … Aₙ", "map の結果を list にすると、最大値と最小値を別々に調べられます。",
-          "n = int(input())\na = list(map(int, input().split()))\nprint(max(a) - min(a))",
-          [("4\n5 2 9 3", 7), ("1\n8", 0), ("3\n-8 0 -1", 8)]),
-    drill(5, "複数行のペア", "N 行に書かれた単価と個数を読み、合計金額を出力してください。",
-          "N\n単価₁ 個数₁\n…\n単価ₙ 個数ₙ", "先に行数を読み、各行で2個の整数を取り出して積を足します。",
-          "total = 0\nfor _ in range(int(input())):\n    price, count = map(int, input().split())\n    total += price * count\nprint(total)",
-          [("2\n10 3\n20 4", 110), ("1\n7 0", 0), ("3\n2 2\n1 5\n3 1", 12)]),
-    drill(6, "グリッドの読み込み", "縦 H 行、横 W 列の文字列の中にある # の総数を出力してください。各マスは # または . です。",
-          "H W\nS₁\n…\nSₕ", "列ごとの空白がないので、各行を文字列として読み、count を使えます。",
-          "h, w = map(int, input().split())\nprint(sum(input().count('#') for _ in range(h)))",
-          [("2 3\n#..\n.##", 3), ("1 1\n.", 0), ("3 1\n#\n#\n#", 3)])
+    drill(1, "整数を1つ読む", "整数 N を読み、N をそのまま出力します。",
+          "n = int(input())\nprint(n)", ["42", "0", "-17"]),
+    drill(2, "空白区切りの整数", "整数 A と B を読み、同じ順に空白区切りで出力します。",
+          "a, b = map(int, input().split())\nprint(a, b)", ["8 3", "1 9", "-3 0"]),
+    drill(3, "文字列を読む", "1行を文字列として読み、先頭のゼロや途中の空白もそのまま出力します。",
+          "s = input()\nprint(s)", ["007", "hello world", "A01"]),
+    drill(4, "数列を読む", "個数 N と整数列を読み、N と数列を入力と同じ2行で出力します。",
+          "n = int(input())\na = list(map(int, input().split()))\nprint(n)\nprint(*a)",
+          ["4\n5 2 9 3", "1\n8", "3\n-8 0 -1"]),
+    drill(5, "複数行のペア", "行数 N を読み、続く N 組の整数とともに元の順で出力します。",
+          "n = int(input())\nprint(n)\nfor _ in range(n):\n    a, b = map(int, input().split())\n    print(a, b)",
+          ["2\n10 3\n20 4", "1\n7 0", "3\n2 2\n1 5\n3 1"]),
+    drill(6, "グリッドを読む", "高さ H と幅 W、続く H 行の文字列を読み、サイズも含めて出力します。",
+          "h, w = map(int, input().split())\nprint(h, w)\nfor _ in range(h):\n    print(input())",
+          ["2 3\n#..\n.##", "1 1\n.", "3 1\n#\n.\n#"])
 ]}
 
 

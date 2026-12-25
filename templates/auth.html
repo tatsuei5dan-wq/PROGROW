@@ -18,6 +18,8 @@
             <input type="hidden" name="csrf" value="{{ session.csrf }}">
             <label>ユーザー名<input name="name" autocomplete="username" maxlength="30" required></label>
             <label>パスワード<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="8文字以上" required></label>
+            <label>AtCoder ID（任意）<input name="handle" autocomplete="off" maxlength="32" placeholder="例　your_id"></label>
+            <p>入力するとログイン・登録時に公開成績を取得します。空欄なら現在の連携設定を保ちます。</p>
             <div class="editor-actions">
                 <button class="primary-button" name="action" value="login">ログイン</button>
                 <button class="secondary-button" name="action" value="register">新規登録</button>

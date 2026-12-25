@@ -58,6 +58,9 @@
             </header>
 
 
+            {% for message in get_flashed_messages(category_filter=["login"]) %}
+            <p class="notice" role="status">{{ message }} <a class="accent" href="#account">連携設定</a></p>
+            {% endfor %}
             <section class="welcome">
                 <h2>今日も一歩、成長しよう。</h2>
                 <p>
@@ -98,29 +101,6 @@
 
             {% include "practice.html" %}
             {% include "charts.html" %}
-            <section class="section review">
-                <div class="section-heading"><h2>レベル別の進捗</h2><span>同じ問題は1回だけ集計</span></div>
-                <div class="card">
-                    {% for number, label in levels.items() %}
-                    {% set done, total = progress[number] %}
-                    <div class="record">
-                        <strong>Lv.{{ number }}　{{ label }}</strong>　{{ done }}/{{ total }} 問クリア
-                        <progress aria-label="Lv.{{ number }} のクリア数" value="{{ done }}" max="{{ total }}"></progress>
-                    </div>
-                    {% endfor %}
-                </div>
-            </section>
-            <section class="section review">
-                <div class="section-heading"><h2>分野別の実力分析</h2><span>正解率が低い順</span></div>
-                <div class="card">
-                    {% for t in topics %}
-                    <div class="record">
-                        <strong>{{ t.topic }}</strong>　{{ t.solved }}/{{ t.total }} 問正解 · {{ '%.0f'|format(100*t.solved/t.total) }}% · 平均 {{ t.seconds|int }}秒
-                        <progress value="{{ t.solved }}" max="{{ t.total }}"></progress>
-                    </div>
-                    {% else %}<p>挑戦すると、問題の分野ごとに正解率と平均解答時間が表示されます。</p>{% endfor %}
-                </div>
-            </section>
             <section class="section review">
                 <div class="section-heading"><h2>最近の挑戦</h2><span>最新10件 · 日本時間</span></div>
                 <div class="card">
