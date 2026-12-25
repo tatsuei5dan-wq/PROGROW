@@ -1,6 +1,6 @@
 const byId = id => document.getElementById(id);
 const {problem, tests, attempt, limit} = JSON.parse(byId("config").textContent);
-const code = byId("code");
+const code = createPythonEditor(byId("code"), byId("python-editor"));
 const submit = byId("submit-button");
 const result = byId("result");
 const statusLine = byId("status");

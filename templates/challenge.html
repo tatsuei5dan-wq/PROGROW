@@ -51,7 +51,8 @@
         </div>
 
         
-        <textarea id="code" spellcheck="false"># ここにPythonコードを書いてください</textarea>
+        <div id="python-editor" hidden></div>
+        <textarea id="code" aria-label="Pythonコード" spellcheck="false"># ここにPythonコードを書いてください</textarea>
 
 
         <div class="editor-actions">
@@ -84,6 +85,7 @@
     </section>
 </main>
 <script id="config" type="application/json">{{ dict(problem=p.key, tests=p.tests, attempt=attempt, limit=limit)|tojson }}</script>
+<script src="{{ url_for('static', filename='editor.js') }}"></script>
 <script src="{{ url_for('static', filename='challenge.js') }}"></script>
 
 </body>

@@ -562,3 +562,11 @@ footer {
 #status { color: #46d9ff; }
 .review a { text-decoration: none; }
 .challenge-card { gap: 24px; flex-wrap: wrap; }
+
+#python-editor {
+    height: clamp(320px, 48vh, 680px);
+    border: 1px solid #293951;
+    border-radius: 10px;
+    overflow: hidden;
+}
+#python-editor:focus-within { border-color: #46d9ff; }
