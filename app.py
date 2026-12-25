@@ -40,6 +40,13 @@ def init_db():
 
 
 LIMIT = 900
+LEVELS = {
+    1: "条件分岐と四則演算",
+    2: "ループ・文字列・集合",
+    3: "全探索とソート",
+    4: "探索範囲の工夫と貪欲法",
+    5: "条件の整理と二分探索",
+}
 
 
 def next_level(last):
@@ -48,7 +55,7 @@ def next_level(last):
     level = last["difficulty"]
     if not last["is_correct"]:
         return max(1, level - 1)
-    return min(3, level + int(last["solve_time"] <= LIMIT * 2 // 3))
+    return min(max(LEVELS), level + int(last["solve_time"] <= LIMIT * 2 // 3))
 
 
 def recommend(history, level):
@@ -98,6 +105,9 @@ def recent_history(db):
 def index():
     with closing(get_db()) as db:
         history = recent_history(db)
+        cleared = {r["problem_name"] for r in db.execute(
+            "SELECT DISTINCT problem_name FROM study_history WHERE is_correct = 1"
+        )}
         stats = db.execute("""
             SELECT count(*) AS total, coalesce(sum(is_correct), 0) AS solved
             FROM study_history
@@ -111,7 +121,11 @@ def index():
     last = history[0] if history else None
     level = next_level(last)
     problem, reason = recommend(history, level)
-    return render_template("index.html", history=history[:10], stats=stats, topics=topics,
+    progress = {}
+    for number in LEVELS:
+        names = {p["name"] for p in PROBLEMS.values() if p["level"] == number}
+        progress[number] = (len(names & cleared), len(names))
+    return render_template("index.html", levels=LEVELS, progress=progress, history=history[:10], stats=stats, topics=topics,
                            level=level, initial=not last or not last["difficulty"],
                            problem=problem, reason=reason)
 
@@ -124,7 +138,7 @@ def challenge():
     level = next_level(last)
     if not last or not last["difficulty"]:
         level = request.args.get("level", 1, type=int)
-        if level not in (1, 2, 3):
+        if level not in LEVELS:
             level = 1
     problem, reason = recommend(history, level)
     return render_template("challenge.html", p=problem, reason=reason,

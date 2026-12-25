@@ -89,22 +89,34 @@
                         {% if initial %}
                         <h3>今の実力に近いものを選んでください</h3>
                         <select name="level" aria-label="初回レベル">
-                            <option value="1">Lv.1　条件分岐を練習中</option>
-                            <option value="2">Lv.2　ループやリストを使える</option>
-                            <option value="3">Lv.3　探索やソートに挑戦したい</option>
+                            {% for number, label in levels.items() %}
+                            <option value="{{ number }}">Lv.{{ number }}　{{ label }}</option>
+                            {% endfor %}
                         </select>
                         {% else %}
                         <h3>Lv.{{ level }} · {{ problem.name }}</h3>
                         <p><strong>{{ problem.topic }}</strong> · {{ reason }}</p>
                         <p>直近20件の正誤・解答時間・苦手メモの有無から選びました。</p>
                         {% endif %}
-                        <p>独自の3段階評価です。10分以内の正解で1段階上がり、<br>それ以降の正解で維持、不正解で1段階下がります。</p>
+                        <p>独自の{{ levels|length }}段階評価です。10分以内の正解で1段階上がり、<br>それ以降の正解で維持、不正解で1段階下がります。</p>
                     </div>
                     <button class="primary-button">問題に挑戦する →</button>
                 </form>
             </section>
 
             <section class="section review" id="analysis">
+                <div class="section-heading"><h2>レベル別の進捗</h2><span>同じ問題は1回だけ集計</span></div>
+                <div class="card">
+                    {% for number, label in levels.items() %}
+                    {% set done, total = progress[number] %}
+                    <div class="record">
+                        <strong>Lv.{{ number }}　{{ label }}</strong>　{{ done }}/{{ total }} 問クリア
+                        <progress aria-label="Lv.{{ number }} のクリア数" value="{{ done }}" max="{{ total }}"></progress>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            <section class="section review">
                 <div class="section-heading"><h2>分野別の実力分析</h2><span>正解率が低い順</span></div>
                 <div class="card">
                     {% for t in topics %}

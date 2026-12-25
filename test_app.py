@@ -52,3 +52,19 @@ class LearningTest(unittest.TestCase):
                     with patch("sys.stdin", io.StringIO(case["input"])), redirect_stdout(output):
                         exec(p["solution"], {})
                     self.assertEqual(output.getvalue().strip(), case["expected"])
+
+    def test_catalog(self):
+        for level in app.LEVELS:
+            candidates = [p for p in app.PROBLEMS.values() if p["level"] == level]
+            self.assertGreaterEqual(len(candidates), 3)
+            html = self.client.get(f"/challenge?level={level}").text
+            self.assertIn(f"PROGROW Lv.{level}", html)
+            self.assertIn(candidates[0]["url"], html)
+
+    def test_progress_and_ceiling(self):
+        for _ in range(2):
+            self.save("abc086_c", "correct", 300)
+        self.assertIn("1/3 問クリア", self.client.get("/").text)
+        self.assertIn("PROGROW Lv.5", self.client.get("/challenge").text)
+        self.save("abc086_c", "timeout", 900)
+        self.assertIn("PROGROW Lv.4", self.client.get("/challenge").text)
