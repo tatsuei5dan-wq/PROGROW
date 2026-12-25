@@ -1,5 +1,5 @@
 const byId = id => document.getElementById(id);
-const {problem, tests, attempt, limit} = JSON.parse(byId("config").textContent);
+const {csrf, mode, problem, tests, attempt, limit} = JSON.parse(byId("config").textContent);
 const code = createPythonEditor(byId("code"), byId("python-editor"));
 const submit = byId("submit-button");
 const result = byId("result");
@@ -38,7 +38,7 @@ function finish(outcome) {
     if (record) return;
     const left = remaining();
     if (!left) outcome = "timeout";
-    record = {problem, attempt, outcome, solve_time: limit - left};
+    record = {mode, problem, attempt, outcome, solve_time: limit - left};
     clearInterval(interval);
     stopWorker();
     for (const element of [submit, code, byId("reset-button"), byId("end")]) {
@@ -107,10 +107,14 @@ async function saveResult() {
     try {
         const response = await fetch("/save_result", {
             method: "POST",
-            headers: {"Content-Type": "application/json"},
+            headers: {"X-CSRF-Token": csrf, "Content-Type": "application/json"},
             body: JSON.stringify({...record, algorithm, weakness}),
             keepalive: true
         });
+        if ([401, 403, 409].includes(response.status)) {
+            statusLine.textContent = "アカウントまたはセッションが変わったため保存できません。";
+            return;
+        }
         if (!response.ok) throw new Error();
         statusLine.textContent = fields[0].value !== algorithm || fields[1].value !== weakness
             ? "結果を保存しました。振り返りに未保存の変更があります。"

@@ -1,0 +1,39 @@
+<section class="section review" id="review">
+    <div class="section-heading"><h2>復習リスト</h2><span>{{ queue|length }} 問</span></div>
+    <div class="card">
+        {% for p, row in queue %}
+        <article class="record row">
+            <div><strong>{{ p.name }}</strong>
+                <p>Lv.{{ p.level }} · {{ p.topic }} · {{ row.jst[:10] }} · {{ '時間切れ' if row.outcome=='timeout' else '不正解' }}</p>
+                {% if row.weakness %}<p>前回のメモ　{{ row.weakness }}</p>{% endif %}
+            </div>
+            <a class="secondary-button" href="{{ url_for('challenge', mode='review', key=p.key) }}">解き直す →</a>
+        </article>
+        {% else %}<p>今は復習する問題がありません。不正解の問題はここに並び、正解すると消えます。</p>{% endfor %}
+    </div>
+</section>
+<section class="section" id="input">
+    <div class="section-heading"><h2>標準入力の練習</h2><span>各15分 · レベル判定の対象外</span></div>
+    <div class="features">
+        {% for p in drills %}
+        <a class="card feature-card" href="{{ url_for('challenge', mode='input', key=p.key) }}">
+            <span class="tag">{{ p.label }}</span>
+            <h3>{{ p.title }}</h3>
+            <span class="accent">{{ '✓ クリア済み · 再挑戦' if p.name in cleared else '練習する' }} →</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% if practice_history %}
+    <details class="card review">
+        <summary>入力練習の記録とメモ · 最新10件</summary>
+        {% for row in practice_history %}
+        <article class="record">
+            <p>{{ row.jst }} · {{ row.solve_time }}秒 · {{ '正解' if row.is_correct else '不正解' }}</p>
+            <strong>{{ row.problem_name }}</strong>
+            {% if row.algorithm %}<p>使用した手法　{{ row.algorithm }}</p>{% endif %}
+            {% if row.weakness %}<p>苦手だった点　{{ row.weakness }}</p>{% endif %}
+        </article>
+        {% endfor %}
+    </details>
+    {% endif %}
+</section>

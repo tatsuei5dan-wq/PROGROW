@@ -570,3 +570,44 @@ footer {
     overflow: hidden;
 }
 #python-editor:focus-within { border-color: #46d9ff; }
+
+html { scroll-padding-top: 20px; }
+.main, .card, .row > div { min-width: 0; }
+.auth { max-width: 510px; padding: 10vh 20px; margin: auto; }
+.auth h1 { font-size: 24px; margin-bottom: 10px; }
+.auth .logo { margin-bottom: 24px; }
+.review form { margin-top: 22px; }
+.card .notice { color: #ffd296; margin: 15px 0; }
+.accent { color: #46d9ff; }
+.identity, .row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.identity { overflow-wrap: anywhere; justify-content: flex-end; }
+.row { justify-content: space-between; }
+a.feature-card, .row a { text-decoration: none; color: inherit; }
+.chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+.chart-grid svg { display: block; width: 100%; max-width: 440px; margin: auto; }
+.bars { display: flex; justify-content: space-between; gap: 4px; margin: 24px 0 10px; }
+.day { flex: 1; text-align: center; font-size: 14px; color: #b5c7de; }
+.track { margin: 8px auto; height: 200px; max-width: 32px; background: #0a1426; position: relative; }
+.track div { position: absolute; bottom: 0; width: 100%; border-radius: 4px 4px 0 0; }
+.attempts { background: #576f98; }
+.solved { background: #46d9ff; }
+@media (max-width: 1080px) {
+    .chart-grid { grid-template-columns: 1fr; }
+    .features { grid-template-columns: repeat(auto-fit, minmax(min(220px,100%),1fr)); }
+}
+@media (max-width: 850px) {
+    .app { display: block; }
+    .sidebar { display: block; width: 100%; padding: 10px; }
+    .sidebar-bottom, .sidebar .logo, .menu-title { display: none; }
+    nav { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+    .nav-item { padding: 8px; font-size: 13px; }
+    .header, .section-heading { flex-wrap: wrap; gap: 12px; }
+    .card { padding: 16px; }
+    .identity .secondary-button { padding: 8px; }
+    .day { font-size: 12px; }
+    .track { height: 140px; }
+}
+
+details.review { margin-top: 16px; }
+summary { cursor: pointer; color: #46d9ff; }
+details[open] summary { margin-bottom: 16px; }

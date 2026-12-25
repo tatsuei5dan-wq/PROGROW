@@ -1,0 +1,41 @@
+<section class="section" id="analysis">
+    <div class="section-heading"><h2>実力分析</h2><span>通常問題と復習を集計</span></div>
+    <div class="chart-grid">
+        <div class="card">
+            <h3>直近7日間の挑戦</h3>
+            <p>日本時間 · <span class="accent">正解</span> / 挑戦数</p>
+            <div class="bars">
+                {% for day in days %}
+                <div class="day">
+                    <small><span class="accent">{{ day.solved }}</span>/{{ day.total }}</small>
+                    <div class="track">
+                        <div class="attempts" style="height:{{ day.total * 100 / peak }}%"></div>
+                        <div class="solved" style="height:{{ day.solved * 100 / peak }}%"></div>
+                    </div>
+                    <small>{{ day.label }}</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="card">
+            <h3>分野別の正解率</h3>
+            <p>外側ほど高い正解率 · — は未挑戦</p>
+            <svg viewBox="-190 -150 380 300" role="img" aria-label="分野別の正解率。数値は下の分野別一覧にも表示しています。">
+                {% for radius in [25,50,75,100] %}
+                <polygon fill="none" stroke="#324963" points="{% for a in axes %}{{ a.x*radius }},{{ a.y*radius }} {% endfor %}"/>
+                {% endfor %}
+                {% for a in axes %}
+                <line x2="{{ a.x*100 }}" y2="{{ a.y*100 }}" stroke="#324963"/>
+                <text x="{{ a.x*131 }}" y="{{ a.y*125 }}" fill="#c0d1e6" text-anchor="middle" font-size="12">{{ a.label }}
+                    <tspan x="{{ a.x*131 }}" dy="15" fill="#46d9ff">{{ (a.percent|string ~ '%') if a.rate is not none else '—' }}</tspan>
+                </text>
+                {% endfor %}
+                <polygon stroke="#46d9ff" stroke-width="2" fill="#46d9ff" fill-opacity=".2"
+                         points="{% for a in axes %}{{ a.x*100*(a.rate or 0) }},{{ a.y*100*(a.rate or 0) }} {% endfor %}"/>
+                {% for a in axes if a.rate is not none %}
+                <circle cx="{{ a.x*100*a.rate }}" cy="{{ a.y*100*a.rate }}" r="4" fill="#46d9ff"/>
+                {% endfor %}
+            </svg>
+        </div>
+    </div>
+</section>

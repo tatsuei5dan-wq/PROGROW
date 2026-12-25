@@ -25,29 +25,24 @@ onmessage = async (event) => {
             pyodide.globals.set("input_text", test.input);
 
             const result = await pyodide.runPythonAsync(`
-import builtins
+import sys
 import io
 import contextlib
 import traceback
 import json
 
-original_input = builtins.input
+original_input = sys.stdin
 output = io.StringIO()
 
 try:
-    lines = iter(input_text.splitlines())
-
-    def custom_input(prompt=""):
-        try:
-            return next(lines)
-        except StopIteration:
-            raise EOFError("入力が足りません")
-
-    builtins.input = custom_input
-
+    sys.stdin = io.TextIOWrapper(io.BytesIO((input_text + chr(10)).encode()), encoding="utf-8")
     with contextlib.redirect_stdout(output):
-        exec(compile(user_code, "<submission>", "exec"),
-             {"__name__": "__main__"})
+        try:
+            exec(compile(user_code, "<submission>", "exec"),
+                 {"__name__": "__main__"})
+        except SystemExit as exc:
+            if exc.code not in (None, 0):
+                raise
 
     answer = {
         "success": True,
@@ -63,7 +58,7 @@ except BaseException:
     }
 
 finally:
-    builtins.input = original_input
+    sys.stdin = original_input
 
 json.dumps(answer)
 `);

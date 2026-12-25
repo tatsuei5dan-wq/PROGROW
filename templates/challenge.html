@@ -22,8 +22,8 @@
     <section class="problem-section">
 
         <div class="problem-top">
-            <span class="tag">ATCODER {{ p.label }}</span>
-            <span class="difficulty">PROGROW Lv.{{ p.level }}</span>
+            <span class="tag">{{ "復習 · " if mode == "review" else "" }}{{ "ATCODER " if p.url else "" }}{{ p.label }}</span>
+            <span class="difficulty">{% if p.url %}PROGROW Lv.{{ p.level }}{% else %}標準入力{% endif %}</span>
         </div>
 
         <h1>{{ p.title }}</h1>
@@ -36,10 +36,10 @@
         <h3>入力例</h3><pre>{{ p.tests[0].input }}</pre>
         <h3>出力例</h3><pre>{{ p.tests[0].expected }}</pre>
         <p class="problem-note">制限時間は15分です。独自の練習用テストで採点します。途中終了と時間切れは不正解として記録します。</p>
-        <a href="{{ p.url }}"
+        {% if p.url %}<a href="{{ p.url }}"
            target="_blank" rel="noopener noreferrer">
             AtCoderの元問題を見る ↗
-        </a>
+        </a>{% endif %}
 
     </section>
 
@@ -81,11 +81,11 @@
         <p id="status" role="status"></p>
         <div class="editor-actions">
             <button id="save" class="primary-button">振り返りを保存</button>
-            <a href="/" class="secondary-button">分析と次の問題へ →</a>
+            <a href="/{{ '#input' if mode == 'input' else '#review' if mode == 'review' else '#today' }}" class="secondary-button">学習メニューへ →</a>
         </div>
     </section>
 </main>
-<script id="config" type="application/json">{{ dict(problem=p.key, tests=p.tests, attempt=attempt, limit=limit)|tojson }}</script>
+<script id="config" type="application/json">{{ dict(csrf=session.csrf, mode=mode, problem=p.key, tests=p.tests, attempt=attempt, limit=limit)|tojson }}</script>
 <script src="{{ url_for('static', filename='editor.js') }}"></script>
 <script src="{{ url_for('static', filename='challenge.js') }}"></script>
 

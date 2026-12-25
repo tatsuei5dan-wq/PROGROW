@@ -26,27 +26,13 @@
             <p class="menu-title">MENU</p>
 
             <nav>
-                <a href="/" class="nav-item active">
-                    <span>⌂</span> Dashboard
-                </a>
-
-                <a href="/challenge" class="nav-item">
-                    <span>◎</span> 今日の1問
-                </a>
-
-                <a href="#" class="nav-item">
-                    <span>⌨</span> 入力練習
-                </a>
-
-                <a href="#analysis" class="nav-item">
-                    <span>▥</span> 実力分析
-                </a>
-
-                <a href="#" class="nav-item">
-                    <span>⚔</span> オンライン対戦
-                </a>
+                <a href="/" class="nav-item active">Dashboard</a>
+                <a href="#today" class="nav-item">今日の1問</a>
+                <a href="#review" class="nav-item">復習リスト · {{ queue|length }}</a>
+                <a href="#input" class="nav-item">入力練習</a>
+                <a href="#analysis" class="nav-item">実力分析</a>
+                <a href="#account" class="nav-item">AtCoder連携</a>
             </nav>
-
             <div class="sidebar-bottom">
                 <p>PROGROW</p>
                 <small>Programming Growth Platform</small>
@@ -64,7 +50,11 @@
                     <h1>Dashboard</h1>
                 </div>
 
-                <div class="user-icon">U</div>
+                <form method="post" action="/logout" class="identity">
+                    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                    <a class="accent" href="#account">{{ g.user.name }}</a>
+                    <button class="secondary-button">ログアウト</button>
+                </form>
             </header>
 
 
@@ -82,7 +72,7 @@
                 {% endfor %}
             </section>
 
-            <section class="section">
+            <section class="section" id="today">
                 <form action="/challenge" class="card challenge-card">
                     <div>
                         <span class="tag">ATCODER · 15 MIN</span>
@@ -90,9 +80,11 @@
                         <h3>今の実力に近いものを選んでください</h3>
                         <select name="level" aria-label="初回レベル">
                             {% for number, label in levels.items() %}
-                            <option value="{{ number }}">Lv.{{ number }}　{{ label }}</option>
+                            <option value="{{ number }}" {% if number == level %}selected{% endif %}>Lv.{{ number }}　{{ label }}</option>
                             {% endfor %}
                         </select>
+                        {% if g.user.handle %}<p>Rating {{ g.user.rating }} から Lv.{{ level }} を推奨しています。</p>
+                        {% else %}<a class="accent" href="#account">AtCoderの公開成績から選ぶ →</a>{% endif %}
                         {% else %}
                         <h3>Lv.{{ level }} · {{ problem.name }}</h3>
                         <p><strong>{{ problem.topic }}</strong> · {{ reason }}</p>
@@ -104,7 +96,9 @@
                 </form>
             </section>
 
-            <section class="section review" id="analysis">
+            {% include "practice.html" %}
+            {% include "charts.html" %}
+            <section class="section review">
                 <div class="section-heading"><h2>レベル別の進捗</h2><span>同じ問題は1回だけ集計</span></div>
                 <div class="card">
                     {% for number, label in levels.items() %}
@@ -132,7 +126,7 @@
                 <div class="card">
                     {% for r in history %}
                     <article class="record">
-                        <p>{{ r.jst }} · Lv.{{ r.difficulty or '—' }} · {{ r.solve_time // 60 }}分{{ r.solve_time % 60 }}秒</p>
+                        <p>{{ r.jst }} · {{ "復習" if r.mode == "review" else "通常" }} · Lv.{{ r.difficulty or '—' }} · {{ r.solve_time // 60 }}分{{ r.solve_time % 60 }}秒</p>
                         <strong>{{ r.problem_name }}</strong>　{{ '正解' if r.is_correct else '不正解' }}{{ {'timeout':'（時間切れ）','stop':'（途中終了）'}.get(r.outcome, '') }}
                         {% if r.algorithm %}<p>使用した手法　{{ r.algorithm }}</p>{% endif %}
                         {% if r.weakness %}<p>苦手だった点　{{ r.weakness }}</p>{% endif %}
@@ -140,48 +134,7 @@
                     {% else %}<p>まだ挑戦の記録はありません。</p>{% endfor %}
                 </div>
             </section>
-            <!-- 機能一覧 -->
-            <section class="section">
-
-                <div class="section-heading">
-                    <h2>Learning Tools</h2>
-                    <span>学習メニュー</span>
-                </div>
-
-                <div class="features">
-
-                    <div class="card feature-card">
-                        <div class="feature-icon cyan">⌨</div>
-                        <h3>入力練習</h3>
-                        <p>
-                            Pythonの標準入力をマスターする。
-                        </p>
-                        <span class="coming">COMING SOON</span>
-                    </div>
-
-                    <div class="card feature-card">
-                        <div class="feature-icon purple">▥</div>
-                        <h3>実力分析</h3>
-                        <p>
-                            分野ごとの正解率を確認する。
-                        </p>
-                        <a class="coming" href="#analysis">分析を見る</a>
-                    </div>
-
-                    <div class="card feature-card">
-                        <div class="feature-icon orange">⚔</div>
-                        <h3>オンライン対戦</h3>
-                        <p>
-                            他のユーザーと競い合う。
-                        </p>
-                        <span class="coming">COMING SOON</span>
-                    </div>
-
-                </div>
-
-            </section>
-
-
+            {% include "account.html" %}
             <footer>
                 PROGROW © 2026
             </footer>
