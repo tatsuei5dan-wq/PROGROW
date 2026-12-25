@@ -676,3 +676,17 @@ details[open] summary { margin-bottom: 16px; }
     .cut-in.active div { width: fit-content; padding: 8px 16px; transform: none; }
     .cut-in.active strong { font-size: 24px; }
 }
+
+#music-track {
+    color: #bfe9ff;
+    background: #0d1a2c;
+    border: 0;
+    border-left: 1px solid #294056;
+    padding-left: 6px;
+    font: 600 12px system-ui;
+    cursor: pointer;
+}
+@media (max-width: 420px) {
+    .soundbar { gap: 6px; padding-inline: 8px; }
+    #music-volume { width: 50px; }
+}
